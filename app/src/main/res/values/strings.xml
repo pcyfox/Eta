@@ -438,6 +438,10 @@
   <string name="tool_device_status">Device status</string>
   <string name="tool_pixel_device_check">Pixel device check</string>
   <string name="tool_pixel_device_check_description">Read the Pixel build ID, root domain, SELinux mode, accessibility service, and notification permission status.</string>
+  <string name="tool_pixel_verified_command">Verified command</string>
+  <string name="tool_pixel_verified_command_description">Run one whitelisted root command by command ID with typed arguments. Unknown IDs, mismatched builds, and out-of-range arguments are rejected.</string>
+  <string name="tool_pixel_open_wlan">Open WLAN</string>
+  <string name="tool_pixel_open_wlan_description">Open Settings → Network &amp; internet → Internet and stop on the WLAN page. Only reads the switch when WLAN is already on.</string>
   <string name="tool_network_info">Network status</string>
   <string name="tool_media_control">Media controls</string>
   <string name="tool_set_volume">Set volume</string>

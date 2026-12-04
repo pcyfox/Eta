@@ -103,6 +103,8 @@ internal fun iconForTool(toolId: String): ImageVector = when (toolId) {
     "device_status", "set_device_state", "get_device_environment" ->
         Icons.Rounded.Smartphone
     "pixel_device_check" -> Icons.Rounded.Security
+    "pixel_verified_command" -> Icons.Rounded.Terminal
+    "pixel_open_wlan" -> Icons.Rounded.Wifi
     "network_info", "wifi_credentials" -> Icons.Rounded.Wifi
     "media_control" -> Icons.Rounded.PlayArrow
     "set_volume" -> Icons.AutoMirrored.Rounded.VolumeUp

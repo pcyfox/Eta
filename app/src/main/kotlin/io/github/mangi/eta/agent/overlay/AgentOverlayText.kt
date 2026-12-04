@@ -105,6 +105,8 @@ internal fun toolDisplayNameResource(name: String): Int? = when (name) {
     "set_timer" -> R.string.tool_set_timer
     "device_status" -> R.string.tool_device_status
     "pixel_device_check" -> R.string.tool_pixel_device_check
+    "pixel_verified_command" -> R.string.tool_pixel_verified_command
+    "pixel_open_wlan" -> R.string.tool_pixel_open_wlan
     "network_info" -> R.string.tool_network_info
     "media_control" -> R.string.tool_media_control
     "set_volume" -> R.string.tool_set_volume

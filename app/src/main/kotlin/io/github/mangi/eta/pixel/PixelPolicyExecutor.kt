@@ -24,6 +24,12 @@ internal class PixelPolicyExecutor(
     private val cachedScreen = AtomicReference<PixelScreen?>(null)
 
     /**
+     * 窗口切换时无障碍树可能瞬间为空；第一次空壳只清缓存并交给模型，
+     * 连续第二次才按 HollowDump 停止，避免过渡帧误杀正常任务。
+     */
+    private var lastObservationHollow = false
+
+    /**
      * 每轮模型请求前的预算检查点。用尽时写审计并取消 run；
      * 抛出的取消异常由 AgentLoop 的统一取消路径处理。
      */
@@ -48,15 +54,10 @@ internal class PixelPolicyExecutor(
                 cachedScreen.set(null)
                 return result
             }
-            when (val verdict = policy.assess(screen)) {
-                is PixelVerdict.Deny -> return deny(call.name, verdict.reason, started)
-                PixelVerdict.Allow -> {
-                    cachedScreen.set(screen)
-                    return redact(result, screen)
-                }
-            }
+            return judge(call.name, screen, result, started)
         }
         if (call.name in ACTION_TOOLS) {
+            if (lastObservationHollow) return deny(call.name, PixelStopReason.Hollow, started)
             val previous = cachedScreen.get()
             if (previous != null) {
                 val verdict = policy.assess(previous)
@@ -68,12 +69,28 @@ internal class PixelPolicyExecutor(
         val result = delegate.execute(call)
         val after = PixelScreen.parseAfterAction(result.content)
         if (after == null) return result
-        return when (val verdict = policy.assess(after)) {
-            is PixelVerdict.Deny -> deny(call.name, verdict.reason, started)
-            PixelVerdict.Allow -> {
-                cachedScreen.set(after)
-                redact(result, after)
+        return judge(call.name, after, result, started)
+    }
+
+    private fun judge(
+        tool: String,
+        screen: PixelScreen,
+        result: AgentModelClient.ToolResult,
+        startedAt: Long,
+    ): AgentModelClient.ToolResult = when (val verdict = policy.assess(screen)) {
+        is PixelVerdict.Deny -> {
+            if (verdict.reason == PixelStopReason.Hollow && !lastObservationHollow) {
+                lastObservationHollow = true
+                cachedScreen.set(null)
+                result
+            } else {
+                deny(tool, verdict.reason, startedAt)
             }
+        }
+        PixelVerdict.Allow -> {
+            lastObservationHollow = false
+            cachedScreen.set(screen)
+            redact(result, screen)
         }
     }
 

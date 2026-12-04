@@ -50,7 +50,7 @@ internal object AgentToolRequirements {
             "press_key", "network_info", "get_setting", "recent_notifications",
             "search_personal_orders", "terminal", "terminal_job", "terminal_daemon", "read_file",
             "write_file", "list_directory", "read_image", "edit_file", "stat_file", "glob_files", "grep_files",
-            "pixel_device_check",
+            "pixel_device_check", "pixel_verified_command", "pixel_open_wlan",
         )
         register(
             RootRequirement.REQUIRED,
@@ -80,7 +80,9 @@ internal object AgentToolRequirements {
         listOf(
             "observe_screen", "launch_app", "present_to_user", "open_uri", "open_system_panel",
             "wait", "wait_for_text", "wait_for_package", "set_clipboard", "get_clipboard",
+            "pixel_open_wlan",
         ).forEach { name -> put(name, getValue(name).copy(gui = true)) }
+        put("pixel_open_wlan", getValue("pixel_open_wlan").copy(accessibility = true))
         listOf(
             "tap", "tap_area", "tap_element", "long_press", "long_press_element", "swipe",
             "scroll", "scroll_element", "type_text", "input_text", "replace_text", "clear_text",

@@ -433,6 +433,10 @@
   <string name="tool_device_status">设备状态</string>
   <string name="tool_pixel_device_check">Pixel 设备自检</string>
   <string name="tool_pixel_device_check_description">读取 Pixel 构建号、Root 域、SELinux 模式、无障碍服务与通知权限状态。</string>
+  <string name="tool_pixel_verified_command">已验证命令</string>
+  <string name="tool_pixel_verified_command_description">按命令 ID 和类型化参数执行一条白名单 Root 命令。未知 ID、构建号不一致或参数越界都会被拒绝。</string>
+  <string name="tool_pixel_open_wlan">打开 WLAN</string>
+  <string name="tool_pixel_open_wlan_description">按设置 → 网络和互联网 → 互联网导航到 WLAN 页面；已开启时只读取开关，不点击。</string>
   <string name="tool_network_info">网络状态</string>
   <string name="tool_media_control">媒体控制</string>
   <string name="tool_set_volume">设置音量</string>

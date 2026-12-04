@@ -44,6 +44,7 @@ import io.github.mangi.eta.agent.web.AgentWebTools
 import io.github.mangi.eta.agent.web.WebHttpTransport
 import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.core.AgentLogger
+import io.github.mangi.eta.pixel.PixelGuiDevice
 import io.github.mangi.eta.pixel.PixelToolCatalog
 import io.github.mangi.eta.pixel.PixelTools
 import io.github.mangi.eta.data.repository.AgentMemoryException
@@ -117,7 +118,29 @@ internal class AgentLocalTools(
     private val browserSessionRef = lazy { browserSession ?: AgentBrowserSession() }
     private val deviceController = RootShellDeviceController(logger, screenshotExcludedPackages, rootAvailable)
     private val rootCommandExecutor = BoundedRootCommandExecutor(logger, rootAvailable = rootAvailable)
-    private val pixelTools = PixelTools(context, rootCommandExecutor)
+    private val pixelTools = PixelTools(
+        context = context,
+        root = rootCommandExecutor,
+        gui = object : PixelGuiDevice {
+            override fun observe(): String? {
+                val observation = screenObservationProvider?.invoke(PIXEL_OBSERVE_OPTIONS)
+                    ?: deviceController.observe(
+                        includeScreenshot = false,
+                        includeUiTree = true,
+                        maxNodes = PIXEL_OBSERVE_OPTIONS.maxNodes,
+                        displayId = activeDisplayId,
+                    )
+                return observation.content
+            }
+
+            override fun tap(x: Int, y: Int): Boolean =
+                JSONObject(deviceController.tap(x, y, activeDisplayId)).optBoolean("ok")
+
+            override fun waitMs(ms: Int) {
+                deviceController.waitMs(ms)
+            }
+        },
+    )
     private val structuredDeviceTools = AgentStructuredDeviceTools(
         context = context,
         logger = logger,
@@ -542,6 +565,12 @@ internal class AgentLocalTools(
         AgentModelClient.ToolResult(content)
 
     private companion object {
+        /** WLAN 技能只读 UI 树；节点上限与普通观察一致，保证长设置页也能读到开关行。 */
+        val PIXEL_OBSERVE_OPTIONS = AgentScreenObservationContract.Options(
+            includeScreenshot = false,
+            includeUiTree = true,
+            maxNodes = 120,
+        )
         val DEVICE_DIRECT_TOOL_NAMES = AgentPhoneToolCatalog.direct + setOf(
             "set_alarm",
             "set_timer",

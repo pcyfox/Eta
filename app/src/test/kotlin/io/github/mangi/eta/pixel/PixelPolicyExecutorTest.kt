@@ -93,6 +93,30 @@ class PixelPolicyExecutorTest {
     }
 
     @Test
+    fun transientHollowTreePassesButConsecutiveHollowStops() {
+        val hollow = """{"ui_tree_status":"available","ui_nodes":[]}"""
+        val (executor, _, controller) = executor { AgentModelClient.ToolResult(hollow) }
+
+        executor.execute(call("observe_screen"))
+        assertEquals(false, controller.isCancelled)
+
+        val denied = executor.execute(call("observe_screen"))
+        assertEquals("HollowDump", JSONObject(denied.content).getString("reason"))
+        assertTrue(controller.isCancelled)
+    }
+
+    @Test
+    fun actionAfterATransientHollowObservationIsDenied() {
+        val hollow = """{"ui_tree_status":"available","ui_nodes":[]}"""
+        val (executor, _, controller) = executor { AgentModelClient.ToolResult(hollow) }
+
+        executor.execute(call("observe_screen"))
+        val denied = executor.execute(call("tap"))
+        assertEquals("HollowDump", JSONObject(denied.content).getString("reason"))
+        assertTrue(controller.isCancelled)
+    }
+
+    @Test
     fun requestBudgetStopsBeforeTheNextRequest() {
         val budget = PixelRunBudget(observationLimit = 60, actionLimit = 50, requestLimit = 1)
         val (executor, audit, controller) = executor(budget)
