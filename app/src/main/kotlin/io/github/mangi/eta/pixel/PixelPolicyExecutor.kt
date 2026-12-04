@@ -17,14 +17,31 @@ internal class PixelPolicyExecutor(
     private val delegate: AgentModelClient.ToolExecutor,
     private val audit: PixelAuditLog,
     private val controller: AgentRunController,
+    private val budget: PixelRunBudget = PixelRunBudget(),
     private val policy: PixelSafetyPolicy = PixelSafetyPolicy(),
 ) : AgentModelClient.ToolExecutor {
 
     private val cachedScreen = AtomicReference<PixelScreen?>(null)
 
+    /**
+     * 每轮模型请求前的预算检查点。用尽时写审计并取消 run；
+     * 抛出的取消异常由 AgentLoop 的统一取消路径处理。
+     */
+    fun beforeRequest() {
+        if (budget.canRequest()) {
+            budget.recordRequest()
+            return
+        }
+        audit.record(PixelAuditEvent(tool = "model_request", result = "stop:${PixelStopReason.Budget.auditCode}"))
+        controller.cancel()
+        controller.throwIfCancelled()
+    }
+
     override fun execute(call: AgentModelClient.ToolCall): AgentModelClient.ToolResult {
         val started = SystemClock.elapsedRealtime()
         if (call.name in OBSERVE_TOOLS) {
+            if (!budget.canObserve()) return deny(call.name, PixelStopReason.Budget, started)
+            budget.recordObservation()
             val result = delegate.execute(call)
             val screen = PixelScreen.parseObservation(result.content)
             if (screen == null) {
@@ -45,6 +62,8 @@ internal class PixelPolicyExecutor(
                 val verdict = policy.assess(previous)
                 if (verdict is PixelVerdict.Deny) return deny(call.name, verdict.reason, started)
             }
+            if (!budget.canAct()) return deny(call.name, PixelStopReason.Budget, started)
+            budget.recordAction()
         }
         val result = delegate.execute(call)
         val after = PixelScreen.parseAfterAction(result.content)

@@ -26,6 +26,7 @@ class PrefsDefaultsTest {
                 Prefs.Keys.AGENT_SUBAGENT_ENABLED to true,
                 Prefs.Keys.AGENT_VIRTUAL_DISPLAY_ENABLED to true,
                 Prefs.Keys.AGENT_KEEP_SCREEN_ON_ENABLED to true,
+                Prefs.Keys.PIXEL_STRICT_MODE to false,
             ),
             Prefs.Keys.BOOLEAN_DEFAULTS,
         )
@@ -48,6 +49,7 @@ class PrefsDefaultsTest {
                 Prefs.Keys.AGENT_SUBAGENT_ENABLED,
                 Prefs.Keys.AGENT_VIRTUAL_DISPLAY_ENABLED,
                 Prefs.Keys.AGENT_KEEP_SCREEN_ON_ENABLED,
+                Prefs.Keys.PIXEL_STRICT_MODE,
             ),
             Prefs.Keys.LOCAL_AGENT_KEYS,
         )

@@ -55,6 +55,7 @@ internal class AgentLoop(
     private val purpose: ProviderRequestPurpose = ProviderRequestPurpose.CHAT,
     private val roleplayContext: RoleplayRunContext? = null,
     initialSupplementIndex: Int = 0,
+    private val beforeRequest: () -> Unit = {},
 ) {
     data class Result(
         val content: String,
@@ -143,6 +144,7 @@ internal class AgentLoop(
 
         while (true) {
             runController.throwIfCancelled()
+            beforeRequest()
             if (purpose.allowsTools) appendPendingSteeringMessage()
 
             // 带签名的工具链沿用发出调用时的请求前缀，工具链完成后再刷新目录。

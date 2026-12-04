@@ -41,6 +41,7 @@ import io.github.mangi.eta.agent.voice.EtaAssistantOverlayService
 import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.pixel.PixelAuditLog
 import io.github.mangi.eta.pixel.PixelPolicyExecutor
+import io.github.mangi.eta.pixel.PixelRunBudget
 import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.core.safeLogType
@@ -447,6 +448,7 @@ internal class AgentRuntimeRunExecutor(
                 delegate = runToolExecutor,
                 audit = PixelAuditLog.forContext(appContext),
                 controller = runController,
+                budget = PixelRunBudget.fromPrefs(),
             )
             val completedResponse = AgentModelClient.complete(
                 config = request.config,
@@ -481,6 +483,7 @@ internal class AgentRuntimeRunExecutor(
                 memoryContext = memoryContext,
                 additionalTools = runTools,
                 executionContext = executor.terminalExecutionContext,
+                beforeRequest = pixelToolExecutor::beforeRequest,
             ) { event ->
                 timing.accept(event)
                 acceptEvent(
