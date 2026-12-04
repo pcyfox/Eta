@@ -39,6 +39,8 @@ import io.github.mangi.eta.agent.tool.PendingSkillConflictCapabilityParser
 import io.github.mangi.eta.agent.tool.ToolExecutionDecision
 import io.github.mangi.eta.agent.voice.EtaAssistantOverlayService
 import io.github.mangi.eta.config.Prefs
+import io.github.mangi.eta.pixel.PixelAuditLog
+import io.github.mangi.eta.pixel.PixelPolicyExecutor
 import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.core.safeLogType
@@ -440,6 +442,12 @@ internal class AgentRuntimeRunExecutor(
                     }
                 }
             }
+            // Pixel 安全闸包在最外层，观察、GUI 动作和动作后观察都走同一条判定路径。
+            val pixelToolExecutor = PixelPolicyExecutor(
+                delegate = runToolExecutor,
+                audit = PixelAuditLog.forContext(appContext),
+                controller = runController,
+            )
             val completedResponse = AgentModelClient.complete(
                 config = request.config,
                 sessionId = request.effectiveModelSessionId,
@@ -465,7 +473,7 @@ internal class AgentRuntimeRunExecutor(
                 assistantScreenContext = request.assistantScreenContext,
                 extraSystemContext = scheduledRunContext?.buildSystemGuidance().orEmpty(),
                 toolFilter = scheduledToolFilter,
-                toolExecutor = runToolExecutor,
+                toolExecutor = pixelToolExecutor,
                 images = request.images,
                 history = request.history,
                 runController = runController,
