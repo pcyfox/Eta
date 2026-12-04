@@ -2,6 +2,7 @@ package io.github.mangi.eta.agent.model.catalog
 
 import io.github.mangi.eta.agent.tool.AgentToolCapabilities
 import io.github.mangi.eta.config.Prefs
+import io.github.mangi.eta.pixel.PixelToolCatalog
 import org.json.JSONArray
 
 /** 声明模型可见的工具及其 JSON Schema；不包含任何执行逻辑。 */
@@ -30,6 +31,7 @@ internal object AgentToolCatalog {
                 sensitiveReadTools = deviceSensitiveReadTools,
                 sensitiveActionTools = deviceSensitiveActionTools,
             )
+            PixelToolCatalog.appendTo(tools)
             if (browserTools) {
                 AgentWebToolCatalog.appendTo(tools, includeSearch = localWebSearch)
                 AgentBrowserToolCatalog.appendTo(tools)

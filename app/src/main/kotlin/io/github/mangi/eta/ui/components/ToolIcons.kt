@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.ScreenshotMonitor
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Smartphone
@@ -101,6 +102,7 @@ internal fun iconForTool(toolId: String): ImageVector = when (toolId) {
         Icons.Rounded.Alarm
     "device_status", "set_device_state", "get_device_environment" ->
         Icons.Rounded.Smartphone
+    "pixel_device_check" -> Icons.Rounded.Security
     "network_info", "wifi_credentials" -> Icons.Rounded.Wifi
     "media_control" -> Icons.Rounded.PlayArrow
     "set_volume" -> Icons.AutoMirrored.Rounded.VolumeUp

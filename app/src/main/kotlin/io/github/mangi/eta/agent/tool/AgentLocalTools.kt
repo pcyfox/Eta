@@ -44,6 +44,8 @@ import io.github.mangi.eta.agent.web.AgentWebTools
 import io.github.mangi.eta.agent.web.WebHttpTransport
 import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.core.AgentLogger
+import io.github.mangi.eta.pixel.PixelToolCatalog
+import io.github.mangi.eta.pixel.PixelTools
 import io.github.mangi.eta.data.repository.AgentMemoryException
 import io.github.mangi.eta.data.repository.AgentMemoryMutation
 import io.github.mangi.eta.data.repository.AgentMemoryRepository
@@ -115,6 +117,7 @@ internal class AgentLocalTools(
     private val browserSessionRef = lazy { browserSession ?: AgentBrowserSession() }
     private val deviceController = RootShellDeviceController(logger, screenshotExcludedPackages, rootAvailable)
     private val rootCommandExecutor = BoundedRootCommandExecutor(logger, rootAvailable = rootAvailable)
+    private val pixelTools = PixelTools(context, rootCommandExecutor)
     private val structuredDeviceTools = AgentStructuredDeviceTools(
         context = context,
         logger = logger,
@@ -298,6 +301,7 @@ internal class AgentLocalTools(
                 "wait_for_text" -> textResult(guiTools.waitForText(args))
                 "wait_for_package" -> textResult(guiTools.waitForPackage(args))
                 "open_system_panel" -> textResult(guiTools.openSystemPanel(args))
+                in PixelToolCatalog.names -> textResult(pixelTools.execute(toolCall.name, args))
                 in DEVICE_TOOL_NAMES ->
                     structuredDeviceTools.execute(toolCall.name, args)
                         ?: textResult(errorResult("UNKNOWN_TOOL", "未知设备工具"))

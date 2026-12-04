@@ -419,6 +419,8 @@
   <string name="tool_set_alarm">設定鬧鐘</string>
   <string name="tool_set_timer">設定計時器</string>
   <string name="tool_device_status">裝置狀態</string>
+  <string name="tool_pixel_device_check">Pixel 裝置自檢</string>
+  <string name="tool_pixel_device_check_description">讀取 Pixel 組建號、Root 網域、SELinux 模式、無障礙服務與通知權限狀態。</string>
   <string name="tool_network_info">網路狀態</string>
   <string name="tool_media_control">媒體控制</string>
   <string name="tool_set_volume">設定音量</string>

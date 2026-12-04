@@ -436,6 +436,8 @@
   <string name="tool_set_alarm">Set alarm</string>
   <string name="tool_set_timer">Set timer</string>
   <string name="tool_device_status">Device status</string>
+  <string name="tool_pixel_device_check">Pixel device check</string>
+  <string name="tool_pixel_device_check_description">Read the Pixel build ID, root domain, SELinux mode, accessibility service, and notification permission status.</string>
   <string name="tool_network_info">Network status</string>
   <string name="tool_media_control">Media controls</string>
   <string name="tool_set_volume">Set volume</string>
